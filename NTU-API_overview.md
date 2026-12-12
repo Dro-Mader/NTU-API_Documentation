@@ -72,10 +72,7 @@ This is where not only are tickets linked together but so are speaker attendees:
 
 ## Tickets and Related Entities
 
-The definition of the central ticket entity (`tickets`) involves creating links to many other entities that define a ticket's behavior and influences it's life-cycle.
-
-
-
+The definition of the central ticket entity (`tickets`) involves creating links to many other entities that define a ticket's behavior and influence its life-cycle.
 
 ![ticket related entities](images/ticket-related-entities.jpg)
 
