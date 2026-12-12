@@ -1,20 +1,20 @@
-# Overview
+# NTU API
 
 The NTU application provides customers with an all-in-one tool that streamlines the process to construct, validate,
 and submit sponsorships of healthcare professionals and healthcare organizations to all the competent state authorities.
 
 During this process and at any stage of it, the NTU API enables customers to exchange NTU data from and to their own information systems, typically their corporate CRM or expense management tools. 
 
-## NTU's High-level Entities - Tickets, Attendees and Advantages 
+## NTU's Core Entities - Tickets, Attendees and Advantages 
 
-NTU's central entity is called a `ticket` where a ticket embodies one of the following ticket types:  
+NTU's central entity is called a ticket (`tickets`) where a ticket embodies one of the following ticket types:  
 - Declared events (`EVENT`)
 - Undeclared events (`UNDECLARED_EVENT`)
 - Simple events (`SIMPLE_EVENT`) 
 - Contracts (`CONTRACT`)
 - Donations (`DONATION`)
 
-All types of tickets have a specific life-cycles but that can very basically be split into two main periods:
+All types of tickets have a specific life-cycle but that can very basically be split into two main periods:
 - the pre-ticket or **pre-event** stage during which tickets are elaborated, attendees are added, etc. and possibly requiring internal validations steps and/or external submissions to - and validations from - the competent state authorities.
 - the post-ticket or **post-event** stage during which attendee presence and billing statuses are entered and expenses are collected.        
 
@@ -36,7 +36,7 @@ Depending on the life-cycle stage a ticket is in, an attendee can be associated 
 
 ![Tickets, attendees and advantages](images/tickets-attendees-advantages.jpg)
 
-> Note that the same package can be assigned to several attendees. The `amount` of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). If the package is `distributed`, the `amount` of each advantage is split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
+> Note that the same package can be assigned to several attendees. The `amount` of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). If the package is `distributed`, the `amount` of each advantage is equally split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
 
 
 ### Links Between Tickets
@@ -57,13 +57,29 @@ simple events) :
     - one-shot `CONTRACT` tickets 
     - or to annual `CONTRACT` tickets  
     - and to their **simplified declaration** (`declarations`) which is a separate and specific entity type in NTU, not a ticket entity.
+- Stand-alone `CONTRACT` tickets, `UNDECLARED_EVENT` tickets and `DONATION` tickets do not refer to any other tickets.  
 
 
 ### Links Between Attendees 
 
 Speakers are always listed as attendees in the ***parent*** ticket (`EVENT` or`SIMPLE_EVENT`) and, obviously, always in their `CONTRACT` ticket as well. 
 
-This is where not only are tickets linked together but so are speaker attendees: The speaker attendee of the `CONTRACT` ticket refers to its counterpart in the ***parent*** event ticket using the `attendee_link_id` attribute.   
+This is where not only are tickets linked together but so are speaker attendees: The speaker attendee of the `CONTRACT` ticket refers to its counterpart in the corresponding ***parent*** event ticket using the `attendee_link_id` attribute.   
 
 
-![Event / contract attendee link](images/attendee_link_id.jpg)
+![contract to event ticket link](images/attendee_link_id.jpg)
+
+
+## Tickets and Related Entities
+
+The definition of the central ticket entity (`tickets`) involves creating links to many other entities that define a ticket's behavior and influences it's life-cycle.
+
+
+
+
+![ticket related entities](images/ticket-related-entities.jpg)
+
+
+
+
+
