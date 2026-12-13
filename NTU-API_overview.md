@@ -1,15 +1,17 @@
 # NTU API
 
-The NTU application provides customers with an all-in-one tool that streamlines the process of defining/validating sponsorships of healthcare professionals and submitting them to all the competent authorities.
+In the context of the French Benefits Regulation *(Loi d’encadrement des avantages, or LEA*), the NTU application provides customers with an all-in-one tool that streamlines the process of defining, submitting and disclosing benefits granted to healthcare professionals to competent authorities.
 
 During this process and at any stage of it, the NTU API enables customers to exchange NTU data from - and to - their own information systems, typically their corporate CRM or expense management tools. 
 
-The objective of this document is to complement the official OpenAPI (Swagger) documentation of the API: 
+The objective of this document is to introduce and complement the official OpenAPI (Swagger) documentation of the API: 
 - by providing a general presentation of the concepts and relationships of NTU's business domain and how they relate to the API's entities, 
-- by highlighting and detailing some aspects deemed as more complex.  
+- by highlighting and detailing some aspects of the API deemed as not necessarily self-explanatory.  
 
 
 ## NTU's Core Entities - Tickets, Attendees and Advantages 
+
+### Tickets
 
 NTU's central entity is called a ticket (`tickets`) where a ticket embodies one of the following ticket types (`type`):  
 - Declared events (`EVENT`)
@@ -18,9 +20,11 @@ NTU's central entity is called a ticket (`tickets`) where a ticket embodies one 
 - Contracts (`CONTRACT`)
 - Donations (`DONATION`)
 
-All types of tickets have a specific life-cycle but that can be coarsely split into two main periods:
+Each type of ticket has a specific life-cycle but the life of a ticket can be very coarsely split into two main periods:
 - the pre-ticket or **pre-event stage** during which tickets are elaborated, attendees are added, etc. and possibly requiring internal validations steps and/or external submissions to - and validations from - the competent authorities.
 - the post-ticket or **post-event stage** during which attendee presence and billing statuses are entered and expenses are collected.        
+
+### Attendees
 
 All types of tickets refer to a list of `attendees`, where an attendee is categorized (`category`) as either:
 - a health care professional (`HEALTH_PROFESSIONAL`)
@@ -31,12 +35,14 @@ All types of tickets refer to a list of `attendees`, where an attendee is catego
 
 > Note that an attendee of a ticket is a specific version of that attendee, **only related to and belonging to that ticket**. The same attendee (logically identical) referred to in another ticket is an independent entity: modifying the attendee in one ticket will not update the attendee in the other.    
 
-Attendees are associated to **packages** of **advantages** (an advantage being for example a 40€ meal).
+### Advantages
+
+Attendees are associated to **packages** of **advantages** (an advantage a.k.a *benefit* being for example a 40€ meal).
 A ticket lists the packages that can be referred to by its attendees (packages must hence be created in the ticket before an attendee can be associated to that package).     
 
 Depending on the life-cycle stage a ticket is in, an attendee can be associated:   
-- either to a ***single*** planned package (`planned_packages`) and its planned advantages (`planned_advantages`) in the **pre-event stage**
-- or to ***several*** actual packages a.k.a. expenses (`actual_packages`) and its actual advantages (`actual_advantages`) during the **post-event stage**.
+- in the **pre-event stage**, to a ***single*** planned package (`planned_packages`) and its planned advantages (`planned_advantages`),
+- during the **post-event stage**, to ***several*** actual packages  (`actual_packages`) and their actual advantages (`actual_advantages`).
 
 ![Tickets, attendees and advantages](images/tickets-attendees-advantages.jpg)
 
@@ -54,8 +60,8 @@ simple events) :
 
 ![Tickets links](images/ticket-links.jpg)
 
-- For their speakers, `EVENT` tickets can refer to one-shot `CONTRACT` tickets or to long-term `CONTRACT` tickets 
-- For their speakers, `SIMPLE_EVENT` tickets can also refer to one-shot `CONTRACT` tickets or to annual `CONTRACT` tickets and to their **simplified declaration** (`declarations`) which is a separate and specific entity type in NTU, not a ticket entity.
+- For their speakers, `EVENT` tickets can refer to one-shot or long-term `CONTRACT` tickets 
+- For their speakers, `SIMPLE_EVENT` tickets can also refer to one-shot or long-term `CONTRACT` tickets and to their **simplified declaration** (`declarations`) which is a separate and specific entity type in NTU, not a ticket entity.
 - Stand-alone `CONTRACT` tickets, `UNDECLARED_EVENT` tickets and `DONATION` tickets do not refer to any other tickets.  
 
 
@@ -87,7 +93,7 @@ A very simple example could be the need to represent impromptu meals that inhere
 
 > Note that in the previous example, both the *"Impromptu Lunch"* ***operation*** and the *"No validation"* ***workflow*** have been associated to the same `UNDECLARED_EVENT` ***ticket type***. This *triplet* { **ticket type**, **operation**, **workflow** } must exist when creating a ticket, the API will reject the creation request otherwise.       
 
-Operations, workflows and the type of ticket they are associated to are **customer defined** and configured via NTU's administration interface.    
+Operations, workflows and the type of ticket they are associated to are **customer defined** and configured by the customer via NTU's administration interface.    
 
 An NTU validation workflow defines at most two validation steps (possibly none): `validator_1` and `validator_2`.
 Validators are NTU users (`users`) that are expected to have the corresponding `roles` (`validator_1` and/or `validator_2`) for the tickets in which they are designated as a validator.
@@ -98,7 +104,7 @@ Ticket validators can evolve during a ticket's life-cycle. When creating or upda
 
 A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`. Ticket initiators can evolve during a ticket's life-cycle.
 
-Users are also **customer defined** and configured via NTU's administration interface.   
+Users are also **customer defined** and configured by the customer via NTU's administration interface.   
 
 The initiator of a ticket is the user that works on and manages that ticket throughout its life-cycle. For that user to actually see and have access to his or her tickets, ticket and user allocations (`allocations`) must be consistent with each-other. 
 
@@ -128,20 +134,54 @@ For example, if the ticket is assigned to an **'a'** and **'b'** `unit` and to a
 
 CRM users (`crm_users`) play no functional role per-se in NTU. They do however provide the customer with information from their CRM, notably defining who in their CRM (`responsibilities`) has approved (`APPROVER`) a ticket and who manages it (`MANAGER`).
 
-Users are **customer defined** and configured via NTU's administration interface.   
+Users are **customer defined** and configured by the customer via NTU's administration interface.   
 
-__TODO__: Not clear for me whether CRM users play no role at all in NTU other than an informative one? 
+__TODO__: Not clear for me whether CRM users play no role at all in NTU other than an informative one? Are they used and referred to in the contract templates? 
 
-### Ticket Life-Cycle
+## Ticket Life-Cycle (WIP)
 
+__TODO__: What follows needs to be thoroughly checked and validated! 
+
+The `ticket.status` and `ticket.step` attributes are the main attributes that define the life-cycle states of a ticket.
+They are complemented by additional flags, `is_declared` and `is_archived`, described in the post-event section that follows.   
+
+Understanding these attributes and flags clarifies the states of a ticket and when a ticket's state can be changed.   
+
+### **Pre-Event** `ticket.status`and `ticket.step` 
 <br>
+
+| **`status`** | **`step`**            | **Description** |
+|--------------|-----------------------|-----------------|
+| `CREATING`   | ***null***            | ***En cours de création***: Ticket is at the very beginning of its life-cycle | 
+| ***null***   | `FIRST_VALIDATION`    | ***Première validation***: Ticket pending first validation | 
+| `TO_EDIT`    | `FIRST_VALIDATION`    | ***À modifier***: First validation rejected and ticket needs to be modified | 
+| ***null***   | `SECOND_VALIDATION`   | ***Deuxième validation***: Ticket pending second validation | 
+| `TO_EDIT`    | `SECOND_VALIDATION`   | ***À modifier***: Second validation rejected and ticket needs to be modified | 
+| ***null***   | `CONTRACT_MANAGEMENT` | ***En cours de soumission & gestion***: Ticket has passed its validations steps (if any) and contracts are in the process of being created and sent to attendees. This ***includes*** the period of time during which ticket declaration or submission to the relevant authorities is in progress | 
+| ***null***   | `IN_PROGRESS`         | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `starts_at` date | 
+
+###  **Post-Event** `ticket.status`, `ticket.step` and additional flags
+<br>
+
+| **`status`** | **`step`**            | **Description** |
+|--------------|-----------------------|-----------------|
+| ***null***   | `EVENT_VALIDATING`    | ***Validation dépenses***: Ticket expense validation | 
+| ***null***   | `EVENT_IS_FINISHED`   | ***Évènement terminé***: Ticket is finished, expenses related to attendee benefits are validated | 
+| **[*]**      | `CANCELED`            | ***Évènement annulé***: Ticket can be canceled at any stage (pre or post event)** | 
+
+
+**Additional post-event flags** 
+
+| **flags**     | **Description** |
+|---------------|-----------------|
+| `is_declared` | Ticket is ready for disclosure (***Prêt à la publication en Transparence Santé ?***) |
+| `is_archived` | Ticket is archived and visible to NTU any more (***Bibliothèque ?***) |
+
+
 <br>
 ---
 
 ### TODO
 
 - **cross-system identifiers** (`external_id`, etc.): Cross-system identifiers are required to identify entities across the customer's information systems (CRM, SAP Concur, SAP, etc.). NTU provides place-holders (`external_id`, etc.). On the conditions that the external_id is correctly assigned when an entity is created in NTU, is **stable** and consistently used throughout all the customer's data-sources, using the external_id perfectly meets the cross-system identifier requirement.
-
-
-
 
