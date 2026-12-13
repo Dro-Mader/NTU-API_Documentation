@@ -123,11 +123,11 @@ When creating or updating a ticket, for all non-empty 'sectors' defined by that 
 
 For example, if the ticket is assigned to an **'a'** and **'b'** `unit` and to a **'c'**, **'d'** and **'e'** `network` then a user assigned to the **'b'** `unit` and the **'e'** and **'f'** `networks` is accepted as an initiator. Whereas if that user were not assigned to the **'b'** `unit`, the creation or update of the ticket would be rejected by the API.          
 
-| Entity | Unit | Network | ... |
-|--------|------|---------|-----|
-| ticket | **'a'**, **'b'** | **'c'**, **'d'**, **'e'** | ... |
-| user 1 | **'b'** | **'e'**, 'f' | ... |
-| user 2 | 'g' | **'e'**, 'f' | ... |
+| Entity | Unit | Network | ... | |
+|--------|------|---------|-----|--|
+| ticket | **'a'**, **'b'** | **'c'**, **'d'**, **'e'** | ... |  |
+| user 1 | **'b'** | **'e'**, 'f' | ... | ✅ |
+| user 2 | 'g' | **'e'**, 'f' | ... | ❎ |
 
 
 ### CRM Users: Managers and Approvers
@@ -138,9 +138,10 @@ Users are **customer defined** and configured by the customer via NTU's administ
 
 __TODO__: Not clear for me whether CRM users play no role at all in NTU other than an informative one? Are they used and referred to in the contract templates? 
 
-## Ticket Life-Cycle (WIP)
+## Ticket Life-Cycle __WIP__
 
 __TODO__: What follows needs to be thoroughly checked and validated! 
+__TODO__: advantage flags for which I don't know much about ...  
 
 The `ticket.status` and `ticket.step` attributes are the main attributes that define the life-cycle states of a ticket.
 They are complemented by additional flags, `is_declared` and `is_archived`, described in the post-event section that follows.   
@@ -177,17 +178,24 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 | `is_declared` | Ticket is ready for disclosure (***Prêt à la publication en Transparence Santé ?***) |
 | `is_archived` | Ticket is archived and visible to NTU any more (***Bibliothèque ?***) |
 
-### Changing a ticket's life-cycle stage
+### Changing a Ticket's Life-cycle State __TODO__ 
 
-...
+Other that understanding how to interpret the state of a ticket using the sete of state attributes described previously, changing the state of a ticket can be achieved using the API's `lifecycle` endpoint.
+
+To **move a ticket forward in it's life-cycle**, the only means provided by the APi, is to use `"forward": true`, for example moving a ticket from the `CONTRACT_MANAGEMENT` stage to the `IN_PROGRESS`.
+
+This guarantees that NTU's functional rules are applied for each state transition. 
+
+**Moving a ticket backward in it's life-cycle** is achieved by specifying __TODO__    
+
 
 ## NTU's Cross-system Identifiers
 
 Cross-system identifiers are required to identify entities across a customer's information systems (customer CRM, SAP Concur, etc.). 
 
-NTU provides ***place-holder*** attributes (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
+NTU provides ***place-holder attributes*** (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
 
-On the conditions that the place-holder attribute of an entity is correctly assigned when it is created in NTU, is **stable** over time, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
+On the conditions that the place-holder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time**+, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
 
 NTU's cross-system ***place-holder*** attributes are the following:
 - Tickets: `tickets.external_code`
@@ -196,3 +204,7 @@ NTU's cross-system ***place-holder*** attributes are the following:
 - CRM Users: `crm_users.staff_id`, and potentially `crm_users.email`
 
 
+## TODOs ...
+1. Declaration life-cycle
+1. Contacts ?
+1. Documents ? 
