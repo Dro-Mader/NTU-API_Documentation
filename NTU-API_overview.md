@@ -1,6 +1,6 @@
 # NTU API
 
-The NTU application provides customers with an all-in-one tool that streamlines the process of defining/validating the sponsorships of healthcare professionals and submitting them to all the competent authorities.
+The NTU application provides customers with an all-in-one tool that streamlines the process of defining/validating sponsorships of healthcare professionals and submitting them to all the competent authorities.
 
 During this process and at any stage of it, the NTU API enables customers to exchange NTU data from - and to - their own information systems, typically their corporate CRM or expense management tools. 
 
@@ -19,8 +19,8 @@ NTU's central entity is called a ticket (`tickets`) where a ticket embodies one 
 - Donations (`DONATION`)
 
 All types of tickets have a specific life-cycle but that can be coarsely split into two main periods:
-- the pre-ticket or **pre-event** stage during which tickets are elaborated, attendees are added, etc. and possibly requiring internal validations steps and/or external submissions to - and validations from - the competent authorities.
-- the post-ticket or **post-event** stage during which attendee presence and billing statuses are entered and expenses are collected.        
+- the pre-ticket or **pre-event stage** during which tickets are elaborated, attendees are added, etc. and possibly requiring internal validations steps and/or external submissions to - and validations from - the competent authorities.
+- the post-ticket or **post-event stage** during which attendee presence and billing statuses are entered and expenses are collected.        
 
 All types of tickets refer to a list of `attendees`, where an attendee is categorized (`category`) as either:
 - a health care professional (`HEALTH_PROFESSIONAL`)
@@ -31,12 +31,12 @@ All types of tickets refer to a list of `attendees`, where an attendee is catego
 
 > Note that an attendee of a ticket is a specific version of that attendee, **only related to and belonging to that ticket**. The same attendee (logically identical) referred to in another ticket is an independent entity: modifying the attendee in one ticket will not update the attendee in the other.    
 
-Attendees are associated to **packages** of `advantages` (an advantage being for example a 40€ meal).
+Attendees are associated to **packages** of **advantages** (an advantage being for example a 40€ meal).
 A ticket lists the packages that can be referred to by its attendees (packages must hence be created in the ticket before an attendee can be associated to that package).     
 
 Depending on the life-cycle stage a ticket is in, an attendee can be associated:   
-- either to a ***single*** planned package (`planned_packages`) in the pre-event stage
-- or to ***several*** actual packages a.k.a. expenses (`actual_packages`) during the post-event stage.
+- either to a ***single*** planned package (`planned_packages`) and its planned advantages (`planned_advantages`) in the **pre-event stage**
+- or to ***several*** actual packages a.k.a. expenses (`actual_packages`) and its actual advantages (`actual_advantages`) during the **post-event stage**.
 
 ![Tickets, attendees and advantages](images/tickets-attendees-advantages.jpg)
 
@@ -96,7 +96,7 @@ Ticket validators can evolve during a ticket's life-cycle. When creating or upda
 
 ### Ticket Initiator and Allocations
 
-A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`)). Ticket initiators can evolve during a ticket's life-cycle.
+A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`. Ticket initiators can evolve during a ticket's life-cycle.
 
 Users are also **customer defined** and configured via NTU's administration interface.   
 
