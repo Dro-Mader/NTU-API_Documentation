@@ -177,11 +177,22 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 | `is_declared` | Ticket is ready for disclosure (***Prêt à la publication en Transparence Santé ?***) |
 | `is_archived` | Ticket is archived and visible to NTU any more (***Bibliothèque ?***) |
 
+### Changing a ticket's life-cycle stage
 
-<br>
----
+...
 
-### TODO
+## NTU's Cross-system Identifiers
 
-- **cross-system identifiers** (`external_id`, etc.): Cross-system identifiers are required to identify entities across the customer's information systems (CRM, SAP Concur, SAP, etc.). NTU provides place-holders (`external_id`, etc.). On the conditions that the external_id is correctly assigned when an entity is created in NTU, is **stable** and consistently used throughout all the customer's data-sources, using the external_id perfectly meets the cross-system identifier requirement.
+Cross-system identifiers are required to identify entities across a customer's information systems (customer CRM, SAP Concur, etc.). 
+
+NTU provides ***place-holder*** attributes (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
+
+On the conditions that the place-holder attribute of an entity is correctly assigned when it is created in NTU, is **stable** over time, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
+
+NTU's cross-system ***place-holder*** attributes are the following:
+- Tickets: `tickets.external_code`
+- Attendees: `attendees.external_id`
+- Users: `users.staff_id`, and potentially `users.email` 
+- CRM Users: `crm_users.staff_id`, and potentially `crm_users.email`
+
 
