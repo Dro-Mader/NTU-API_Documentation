@@ -180,14 +180,16 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 
 ### Changing a Ticket's Life-cycle State __TODO__ 
 
-Other that understanding how to interpret the state of a ticket using the sete of state attributes described previously, changing the state of a ticket can be achieved using the API's `lifecycle` endpoint.
+Other that understanding how to interpret the state of a ticket using the set of state attributes described previously, changing the state of a ticket can be achieved using the API's `lifecycle` endpoint.
 
 To **move a ticket forward in it's life-cycle**, the only means provided by the APi, is to use `"forward": true`, for example moving a ticket from the `CONTRACT_MANAGEMENT` stage to the `IN_PROGRESS`.
 
 This guarantees that NTU's functional rules are applied for each state transition. 
 
 **Moving a ticket backward in it's life-cycle** is achieved by specifying __TODO__    
+...
 
+> Keep in mind that the linked tickets of a particular ticket have their one separate and independent life-cycle: Changing the state  of a ticket has no consequences whatsoever on its linked tickets.     
 
 ## NTU's Cross-system Identifiers
 
@@ -195,7 +197,7 @@ Cross-system identifiers are required to identify entities across a customer's i
 
 NTU provides ***place-holder attributes*** (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
 
-On the conditions that the place-holder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time**+, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
+On the conditions that the place-holder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time***, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
 
 NTU's cross-system ***place-holder*** attributes are the following:
 - Tickets: `tickets.external_code`
