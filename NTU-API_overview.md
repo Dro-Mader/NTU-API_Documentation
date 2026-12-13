@@ -5,7 +5,7 @@ In the context of the French Benefits Regulation *(Loi d’encadrement des avant
 During this process and at any stage of it, the NTU API enables customers to exchange NTU data from - and to - their own information systems, typically their corporate CRM or expense management tools. 
 
 The objective of this document is to introduce and complement the official OpenAPI (Swagger) documentation of the API: 
-- by providing a general presentation of the concepts and relationships of NTU's business domain and how they relate to the API's entities, 
+- by providing a general presentation of the main concepts and relationships of NTU's business domain and how they relate to the API's entities, 
 - by highlighting and detailing some aspects of the API deemed as not necessarily self-explanatory.  
 
 
@@ -13,7 +13,7 @@ The objective of this document is to introduce and complement the official OpenA
 
 ### Tickets
 
-NTU's central entity is called a ticket (`tickets`) where a ticket embodies one of the following ticket types (`type`):  
+NTU's central entity is called a ticket (`tickets`) where a ticket embodies one of the following ticket types (`event_type`):  
 - Declared events (`EVENT`)
 - Undeclared events (`UNDECLARED_EVENT`)
 - Simple events (`SIMPLE_EVENT`) 
@@ -46,7 +46,7 @@ Depending on the life-cycle stage a ticket is in, an attendee can be associated:
 
 ![Tickets, attendees and advantages](images/tickets-attendees-advantages.jpg)
 
-> Note that the same package can be assigned to several attendees. The `amount` of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). However, if the package is `distributed`, the `amount` of each advantage is equally split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
+> Note that the same package can be assigned to several attendees. The ***amount*** of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). However, if the package is `"is_distribution" : true`, the ***amount*** of each advantage is equally split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
 
 
 ### Links Between Tickets
@@ -102,13 +102,13 @@ Ticket validators can evolve during a ticket's life-cycle. When creating or upda
 
 ### Ticket Initiator and Allocations
 
-A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`. Ticket initiators can evolve during a ticket's life-cycle.
+A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`). Ticket initiators can evolve during a ticket's life-cycle.
 
 Users are also **customer defined** and configured by the customer via NTU's administration interface.   
 
 The initiator of a ticket is the user that works on and manages that ticket throughout its life-cycle. For that user to actually see and have access to his or her tickets, ticket and user allocations (`allocations`) must be consistent with each-other. 
 
-Allocations (`allocations`), or what can be generically termed as sectorizations, are **customer defined** 'sectors' specific to each customer's organization. NTU provides nine types of 'sectors' that a customers can use to sectorize their users and their tickets (in the previous diagram they have been represented as a whole (**[allocations]**):
+Allocations (`allocations`), or what can be generically termed as sectorizations, are **customer defined** 'sectors' specific to each customer's organization. NTU provides nine types of 'sectors' that customers can use to sectorize their users and their tickets (in the previous diagram they have been represented as a whole (**[allocations]**):
 1.	`identities` (*entités*) 
 2.	`therapeutic_areas` (*aires thérapeutiques*)
 3.	`products` (*produits*)
@@ -143,7 +143,7 @@ __TODO__: Not clear for me whether CRM users play no role at all in NTU other th
 __TODO__: What follows needs to be thoroughly checked and validated! 
 __TODO__: advantage flags for which I don't know much about ...  
 
-The `ticket.status` and `ticket.step` attributes are the main attributes that define the life-cycle states of a ticket.
+The `ticket.status` and `ticket.workflow_step` attributes are the main attributes that define the life-cycle states of a ticket.
 They are complemented by additional flags, `is_declared` and `is_archived`, described in the post-event section that follows.   
 
 Understanding these attributes and flags clarifies the states of a ticket and when a ticket's state can be changed.   
@@ -151,7 +151,7 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 ### **Pre-Event** `ticket.status`and `ticket.step` 
 <br>
 
-| **`status`** | **`step`**            | **Description** |
+| **`status`** | **`workflow_step`**   | **Description** |
 |--------------|-----------------------|-----------------|
 | `CREATING`   | ***null***            | ***En cours de création***: Ticket is at the very beginning of its life-cycle | 
 | ***null***   | `FIRST_VALIDATION`    | ***Première validation***: Ticket pending first validation | 
@@ -159,16 +159,16 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 | ***null***   | `SECOND_VALIDATION`   | ***Deuxième validation***: Ticket pending second validation | 
 | `TO_EDIT`    | `SECOND_VALIDATION`   | ***À modifier***: Second validation rejected and ticket needs to be modified | 
 | ***null***   | `CONTRACT_MANAGEMENT` | ***En cours de soumission & gestion***: Ticket has passed its validations steps (if any) and contracts are in the process of being created and sent to attendees. This ***includes*** the period of time during which ticket declaration or submission to the relevant authorities is in progress | 
-| ***null***   | `IN_PROGRESS`         | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `starts_at` date | 
+| ***null***   | `EVENT_IN_PROGRESS`         | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `start_at` date | 
 
 ###  **Post-Event** `ticket.status`, `ticket.step` and additional flags
 <br>
 
-| **`status`** | **`step`**            | **Description** |
+| **`status`** | **`workflow_step`**   | **Description** |
 |--------------|-----------------------|-----------------|
 | ***null***   | `EVENT_VALIDATING`    | ***Validation dépenses***: Ticket expense validation | 
 | ***null***   | `EVENT_IS_FINISHED`   | ***Évènement terminé***: Ticket is finished, expenses related to attendee benefits are validated | 
-| **[*]**      | `CANCELED`            | ***Évènement annulé***: Ticket can be canceled at any stage (pre or post event)** | 
+| `CANCELED`.  | **[*]**               | ***Évènement annulé***: Ticket can be canceled at any stage (pre or post event)** | 
 
 
 **Additional post-event flags** 
@@ -182,7 +182,7 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 
 Other that understanding how to interpret the state of a ticket using the set of state attributes described previously, changing the state of a ticket can be achieved using the API's `lifecycle` endpoint.
 
-To **move a ticket forward in it's life-cycle**, the only means provided by the APi, is to use `"forward": true`, for example moving a ticket from the `CONTRACT_MANAGEMENT` stage to the `IN_PROGRESS`.
+To **move a ticket forward in it's life-cycle**, the only means provided by the APi, is to use `"next_step": true`, for example moving a ticket from the `CONTRACT_MANAGEMENT` stage to the `EVENT_IN_PROGRESS`.
 
 This guarantees that NTU's functional rules are applied for each state transition. 
 
@@ -199,7 +199,7 @@ NTU provides ***place-holder attributes*** (such as the `tickets.external_code` 
 
 On the conditions that the place-holder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time***, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
 
-NTU's cross-system ***place-holder*** attributes are the following:
+NTU's cross-system place-holder attributes are the following:
 - Tickets: `tickets.external_code`
 - Attendees: `attendees.external_id`
 - Users: `users.staff_id`, and potentially `users.email` 
@@ -210,3 +210,4 @@ NTU's cross-system ***place-holder*** attributes are the following:
 1. Declaration life-cycle
 1. Contacts ?
 1. Documents ? 
+1. Attendee specialties ? 
