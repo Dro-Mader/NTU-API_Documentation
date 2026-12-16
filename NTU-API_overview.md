@@ -154,9 +154,8 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 |--------------|-----------------------|-----------------|
 | `CREATING`   | ***null***            | ***En cours de création***: Ticket is at the very beginning of its life-cycle | 
 | ***null***   | `FIRST_VALIDATION`    | ***Première validation***: Ticket pending first validation | 
-| `TO_EDIT`    | `FIRST_VALIDATION`    | ***À modifier***: First validation rejected and ticket needs to be modified | 
 | ***null***   | `SECOND_VALIDATION`   | ***Deuxième validation***: Ticket pending second validation | 
-| `TO_EDIT`    | `SECOND_VALIDATION`   | ***À modifier***: Second validation rejected and ticket needs to be modified | 
+| `TO_EDIT`    | ***null***.           | ***À modifier***: First or second validation rejected and ticket needs to be modified | 
 | ***null***   | `CONTRACT_MANAGEMENT` | ***En cours de soumission & gestion***: Ticket has passed its validations steps (if any) and contracts are in the process of being created and sent to attendees. This ***includes*** the period of time during which ticket declaration or authorization to the relevant authorities is in progress | 
 | ***null***   | `EVENT_IN_PROGRESS`   | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `start_at` date | 
 
@@ -199,27 +198,65 @@ The following section describes three levels of related entities where the highe
 
 A **standardized agreement** is a **template** for a defined, recurring type of interaction with healthcare professionals — for example, certain meetings, training sessions, or professional contributions. 
 
-Templates are established under an agreement between the relevant professional order and one or more representative industry organizations. They set out the conditions and information required for that particular interaction, notably the limits of what the attendees can benefit from (`planned_advantages`). 
+Templates are established under an agreement between the relevant professional order and one or more representative industry organizations. They set out the conditions and information required for that particular interaction. They define for instance the average number of attendees as well as the limits of what the attendees can benefit from (`advantages` that are, strictly speaking, `planned_advantages`). 
 
-The second level entities, and always referring to one of the templates, are simplified declarations or **déclaration simplifiée** (`declarations`). A simplified declaration is a streamlined way for a company to submit a convention that adheres to a specific **standardized agreement template**. 
+The second level entities, and always referring to one of the templates, are simplified declarations or **déclarations simplifiées** (`declarations`). A simplified declaration is a streamlined way for a company to submit a convention that adheres to a specific **standardized agreement template**. 
 
 Once a a simplified declaration has been validated by the relevant instances, then simple event tickets (`SIMPLE_EVENT`) referring to that declaration can be organized and take place without requiring any further validation.   
 
 *Standardized agreements* (`conventions`) are provided and maintained by NTU and reflect the current *standardized agreements* (templates) that can be used and referred to. They can be found in NTU's administration interface.
 
-Simplified declarations or **déclaration simplifiée** (`declarations`) are created by the customer and, on creation, must refer to their *standardized agreements* (`conventions`). They can be found in NTU's administration interface.
+Simplified declarations (`declarations`) are created by the customer and, on creation, must refer to their *standardized agreements* (`conventions`). They can be found in NTU's administration interface.
 
-Finally, once the simplified declaration has been submitted and validated, it can be used and referred to by the simple event tickets (`SIMPLE_EVENT`) that fall within the scope of that simplified declaration. 
+Finally, once the simplified declaration has been submitted to the relevant instances and validated, it can be used and referred to by the simple event tickets (`SIMPLE_EVENT`) that fall within the scope of that simplified declaration. On creation, simple event tickets must specify the simplified declaration they refer to. 
 
-### The Standardized Agreement's Inherited Advantages 
 
-### Simplified Declaration Lifecycle  
+### Advantages Inherited from Standardized Agreements  
+
+As mentioned previously, a **standardized agreement** (`conventions`) acts as a **template** for both the simplified declarations and simple event tickets that refer to it, notably through a list of advantages (`advantages`) that simple event attendees can benefit from. 
+
+When a simple event ticket is created it automatically inherits from a `planned_package` listing the advantages of the **standardized agreement template** (`planned_advantages`). This package can then be assigned to attendees although this is not mandatory, attendees can be associated to customly created packages.
+
+
+### Simplified Declaration Life-cycle  
+
+Life-cycle states of a simplified declaration involve two internal validations, followed by the their submission (`SENT`) to relevant authorities.
+They can be finally be `ACTIVATED` once validated by those authorities.      
+
+| **`status`** | **`workflow_step`**   | **Description** |
+|--------------|-----------------------|-----------------|
+| `CREATING`   | ***null***            | Declaration is at the very beginning of its life-cycle | 
+| ***null***   | `FIRST_VALIDATION`    | Declaration is pending first validation | 
+| ***null***   | `SECOND_VALIDATION`   | Declaration is pending second validation | 
+| `TO_EDIT`    | ***null***.           | First or second validation rejected and declaration requires modification | 
+| ***null***   | `SENT`                | Declaration has been submitted to the relevant instances and is pending validation | 
+| ***null***   | `ACTIVATED`           | Declaration is validated and can be used by simple event tickets | 
+
 
 ## Contacts
 
+Contacts (`contacts`) share the same set of attributes as attendees (`attendees`), follow the same rules and are categorized exactly in the same way but **are not associated to any ticket**.
+
+When creating or modifying a ticket (`tickets`), the user can search for contacts to add as attendees to that ticket. 
+In doing so, NTU creates a copy (a clone) of that contact meaning that modifying one will have no effect on the other: the original contact and its copy as a ticket attendee are two completely separate entities.
+
+Conversely, NTU provides the way to save a ticket attendee as a contact so that the saved contact can be later used in other tickets. The same rules apply as previously. The new contact is a clone of the attendee and both are completely separate entities.      
+
+
 ## Documents
 
+### Ticket Related Documents
+
+- Attachments 
+- expense_reports
+- signing_sheets
+
+### Attendee Related Documents
+
+- 
+
 ## Attendee Specialties
+
 
 ## NTU's Cross-system Identifiers
 
@@ -234,10 +271,3 @@ NTU's cross-system place-holder attributes are the following:
 - Attendees: `attendees.external_id`
 - Users: `users.staff_id`, and potentially `users.email` 
 - CRM Users: `crm_users.staff_id`, and potentially `crm_users.email`
-
-
-## TODOs ...
-1. Declaration life-cycle
-1. Contacts
-1. Documents  
-1. Attendee specialties 
