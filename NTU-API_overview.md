@@ -14,11 +14,11 @@ The objective of this document is to introduce and complement the official OpenA
 ### Tickets
 
 NTU's central entity is called a ticket (`tickets`) where a ticket embodies one of the following ticket types (`event_type`):  
-- Declared events (`EVENT`)
-- Undeclared events (`UNDECLARED_EVENT`)
-- Simple events (`SIMPLE_EVENT`) 
-- Contracts (`CONTRACT`)
-- Donations (`DONATION`)
+- Declared events (`EVENT`): *évènements déclarés* 
+- Undeclared events (`UNDECLARED_EVENT`): *évènements non-déclarés*
+- Simple events (`SIMPLE_EVENT`): *évènements simplifiés*
+- Contracts (`CONTRACT`): *contrats*
+- Donations (`DONATION`): *donations*
 
 Each type of ticket has a specific life-cycle but the life of a ticket can be very coarsely split into two main periods:
 - the pre-ticket or **pre-event stage** during which tickets are elaborated, attendees are added, etc. and possibly requiring internal validations steps and/or external submissions to - and validations from - the competent authorities.
@@ -27,7 +27,7 @@ Each type of ticket has a specific life-cycle but the life of a ticket can be ve
 ### Attendees
 
 All types of tickets refer to a list of `attendees`, where an attendee is categorized (`category`) as either:
-- a health care professional (`HEALTH_PROFESSIONAL`)
+- a health care professional (`HEALTH_PROFESSIONAL` or `STUDENT`)
 - a health care organization (`LEGAL_ENTITY`)
 - a collaborator (`COLLABORATOR`), an individual belonging to the customer’s organization
 - an influencer (`INFLUENCER`)
@@ -37,8 +37,8 @@ All types of tickets refer to a list of `attendees`, where an attendee is catego
 
 ### Advantages
 
-Attendees are associated to **packages** of **advantages** (an advantage a.k.a *benefit* being for example a 40€ meal).
-A ticket lists the packages that can be referred to by its attendees (packages must hence be created in the ticket before an attendee can be associated to that package).     
+Attendees are associated to **packages** of **advantages** (an advantage - a.k.a. *benefit* - being for example a 40€ meal).
+A ticket lists the packages that can be referred to by its attendees (packages and their advantages must hence be created in the ticket before an attendee can be associated to that package).     
 
 Depending on the life-cycle stage a ticket is in, an attendee can be associated:   
 - in the **pre-event stage**, to a ***single*** planned package (`planned_packages`) and its planned advantages (`planned_advantages`),
@@ -46,7 +46,7 @@ Depending on the life-cycle stage a ticket is in, an attendee can be associated:
 
 ![Tickets, attendees and advantages](images/tickets-attendees-advantages.jpg)
 
-> Note that the same package can be assigned to several attendees. The ***amount*** of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). However, if the package is `"is_distribution" : true`, the ***amount*** of each advantage is equally split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
+> Note that the same package can be assigned to several attendees belonging to the same ticket. The ***amount*** of each advantage listed by the package applies to each attendee (each attendee has a 40€ meal). However, if the package is `"is_distribution" : true`, the ***amount*** of each advantage is equally split among all the attendees assigned to that package (the two attendees of a distributed package with a 40€ meal advantage will each benefit of a 20€ meal).        
 
 
 ### Links Between Tickets
@@ -55,19 +55,21 @@ Tickets often define links to other tickets (`ticket_links`). This typically occ
 
 Contract tickets can either be one-shot, a contract established solely in the context of one specific event, or long-term (annual for example). In the latter case, several events can refer to that speaker and his or her annual contract each time he or she is solicited as a speaker.          
 
-The following diagram illustrates the relations between tickets (including non-ticket links for
-simple events) :
+The following diagram illustrates the relations between tickets (including links to non-ticket entities for
+a `SIMPLE_EVENT`) :
 
 ![Tickets links](images/ticket-links.jpg)
 
-- For their speakers, `EVENT` tickets can refer to one-shot or long-term `CONTRACT` tickets 
-- For their speakers, `SIMPLE_EVENT` tickets can also refer to one-shot or long-term `CONTRACT` tickets and to their **simplified declaration** (`declarations`) which is a separate and specific entity type in NTU, not a ticket entity.
-- Stand-alone `CONTRACT` tickets, `UNDECLARED_EVENT` tickets and `DONATION` tickets do not refer to any other tickets.  
+- For their speakers, `EVENT` and `SIMPLE_EVENT` tickets can refer to one-shot or long-term `CONTRACT` tickets 
+- Stand-alone `CONTRACT` tickets, `UNDECLARED_EVENT` tickets and `DONATION` tickets do not refer to any other tickets. 
+
+Additionally `SIMPLE_EVENT` tickets refer to a non-ticket entity, their **simplified declaration** (`declarations`) which, in turn, refers to another non-ticket entity called **standardized agreement** (`conventions`) or *convention simplifiée* in French. 
+These three entities and their relationships are detailed in a further section.  
 
 
 ### Links Between Attendees 
 
-Speakers are always listed as attendees in the ***parent*** ticket (`EVENT` or`SIMPLE_EVENT`) and in their `CONTRACT` ticket as well. 
+Speakers are always listed as attendees in the ***parent*** ticket (`EVENT` or `SIMPLE_EVENT`) and in their `CONTRACT` ticket as well. 
 
 This is where not only are tickets linked together but so are speaker attendees: The speaker attendee of the `CONTRACT` ticket refers to its counterpart in the corresponding ***parent*** event ticket using the `attendee_link_id` attribute.   
 
@@ -98,17 +100,17 @@ Operations, workflows and the type of ticket they are associated to are **custom
 An NTU validation workflow defines at most two validation steps (possibly none): `validator_1` and `validator_2`.
 Validators are NTU users (`users`) that are expected to have the corresponding `roles` (`validator_1` and/or `validator_2`) for the tickets in which they are designated as a validator.
 
-Ticket validators can evolve during a ticket's life-cycle. When creating or updating an event, the API ensures that the specified number of validators is consistent with the ticket's workflow, that the validator users exist and have the required roles.    
+Ticket validators can evolve during a ticket's life-cycle (at least at beginning of its life-cycle, as long as it has the `CREATING` status). When creating or updating an event, the API ensures that the specified number of validators is consistent with the ticket's workflow, that the validator users exist and have the required roles.    
 
 ### Ticket Initiator and Allocations
 
-A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`). Ticket initiators can evolve during a ticket's life-cycle.
+A ticket always specifies its **initiator** which is an NTU user (`users`) that must have the `initiator` role (`role`). Ticket initiators can evolve during a ticket's life-cycle (at least at beginning of its life-cycle, as long as it has the `CREATING` status).
 
 Users are also **customer defined** and configured by the customer via NTU's administration interface.   
 
 The initiator of a ticket is the user that works on and manages that ticket throughout its life-cycle. For that user to actually see and have access to his or her tickets, ticket and user allocations (`allocations`) must be consistent with each-other. 
 
-Allocations (`allocations`), or what can be generically termed as sectorizations, are **customer defined** 'sectors' specific to each customer's organization. NTU provides nine types of 'sectors' that customers can use to sectorize their users and their tickets (in the previous diagram they have been represented as a whole (**[allocations]**):
+Allocations (`allocations`), or what can be generically termed as sectorizations, are **customer defined** 'sectors' specific to each customer's organization. NTU provides nine types of 'sectors' that customers can use to sectorize their users and their tickets (in the previous diagram they have been represented as a whole (**[allocations]**)):
 1.	`identities` (*entités*) 
 2.	`therapeutic_areas` (*aires thérapeutiques*)
 3.	`products` (*produits*)
@@ -132,23 +134,20 @@ For example, if the ticket is assigned to an **'a'** and **'b'** `unit` and to a
 
 ### CRM Users: Managers and Approvers
 
-CRM users (`crm_users`) play no functional role per-se in NTU. They do however provide the customer with information from their CRM, notably defining who in their CRM (`responsibilities`) has approved (`APPROVER`) a ticket and who manages it (`MANAGER`).
+Other than defining who in their CRM (`responsibilities`) has approved (`APPROVER`) a ticket and who manages it (`MANAGER`), they can also be used and referred to in agreement and contract documents.   
 
-Users are **customer defined** and configured by the customer via NTU's administration interface.   
+CRM Users are **customer defined** and configured by the customer via NTU's administration interface.   
 
-__TODO__: Not clear for me whether CRM users play no role at all in NTU other than an informative one? Are they used and referred to in the contract templates? 
+> Note that a CRM user (`crm_users`) is not an NTU user (`users`) even if a CRM user could also be an NTU user. 
 
-## Ticket Life-Cycle __WIP__
-
-__TODO__: What follows needs to be thoroughly checked and validated! 
-__TODO__: advantage flags for which I don't know much about ...  
+## Ticket Life-Cycle 
 
 The `ticket.status` and `ticket.workflow_step` attributes are the main attributes that define the life-cycle states of a ticket.
 They are complemented by additional flags, `is_declared` and `is_archived`, described in the post-event section that follows.   
 
 Understanding these attributes and flags clarifies the states of a ticket and when a ticket's state can be changed.   
 
-### **Pre-Event** `ticket.status`and `ticket.step` 
+### **Pre-Event** `ticket.status `and `ticket.workflow_step` 
 <br>
 
 | **`status`** | **`workflow_step`**   | **Description** |
@@ -158,8 +157,8 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 | `TO_EDIT`    | `FIRST_VALIDATION`    | ***À modifier***: First validation rejected and ticket needs to be modified | 
 | ***null***   | `SECOND_VALIDATION`   | ***Deuxième validation***: Ticket pending second validation | 
 | `TO_EDIT`    | `SECOND_VALIDATION`   | ***À modifier***: Second validation rejected and ticket needs to be modified | 
-| ***null***   | `CONTRACT_MANAGEMENT` | ***En cours de soumission & gestion***: Ticket has passed its validations steps (if any) and contracts are in the process of being created and sent to attendees. This ***includes*** the period of time during which ticket declaration or submission to the relevant authorities is in progress | 
-| ***null***   | `EVENT_IN_PROGRESS`         | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `start_at` date | 
+| ***null***   | `CONTRACT_MANAGEMENT` | ***En cours de soumission & gestion***: Ticket has passed its validations steps (if any) and contracts are in the process of being created and sent to attendees. This ***includes*** the period of time during which ticket declaration or authorization to the relevant authorities is in progress | 
+| ***null***   | `EVENT_IN_PROGRESS`   | ***Évènement en cours***: Basically a ticket that has completed all its pre-event stages can be moved to the ***in-progress*** state, including before its `start_at` date | 
 
 ###  **Post-Event** `ticket.status`, `ticket.step` and additional flags
 <br>
@@ -168,28 +167,59 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 |--------------|-----------------------|-----------------|
 | ***null***   | `EVENT_VALIDATING`    | ***Validation dépenses***: Ticket expense validation | 
 | ***null***   | `EVENT_IS_FINISHED`   | ***Évènement terminé***: Ticket is finished, expenses related to attendee benefits are validated | 
-| `CANCELED`.  | **[*]**               | ***Évènement annulé***: Ticket can be canceled at any stage (pre or post event)** | 
+| `CANCELED`   | **[*]**               | ***Évènement annulé***: Ticket can be canceled at any stage (pre or post event). It is final state, a canceled event cannot change state anymore. | 
 
 
 **Additional post-event flags** 
 
 | **flags**     | **Description** |
 |---------------|-----------------|
-| `is_declared` | Ticket is ready for disclosure (***Prêt à la publication en Transparence Santé ?***) |
-| `is_archived` | Ticket is archived and visible to NTU any more (***Bibliothèque ?***) |
+| `is_declared` | Ticket is ready for disclosure/publication (***Prêt à la publication en Transparence Santé***) |
+| `is_archived` | Ticket is archived and is not visible to NTU any more (***Bibliothèque***) |
 
-### Changing a Ticket's Life-cycle State __TODO__ 
+### Changing a Ticket's Life-cycle State 
 
-Other that understanding how to interpret the state of a ticket using the set of state attributes described previously, changing the state of a ticket can be achieved using the API's `lifecycle` endpoint.
+Other that understanding how to interpret the state of a ticket, using the set of state attributes described previously allow for changing the state of a ticket using the API's `lifecycle` endpoint.
 
-To **move a ticket forward in it's life-cycle**, the only means provided by the APi, is to use `"next_step": true`, for example moving a ticket from the `CONTRACT_MANAGEMENT` stage to the `EVENT_IN_PROGRESS`.
+To **move a ticket forward in it's life-cycle**, the only means provided by the API, is to use `"next_step": true` to move the ticket from the state it is in to the next logical state it can be in. For example, using `"next_step": true` to move a ticket from the `CONTRACT_MANAGEMENT` stage to `EVENT_IN_PROGRESS`.
 
 This guarantees that NTU's functional rules are applied for each state transition. 
 
-**Moving a ticket backward in it's life-cycle** is achieved by specifying __TODO__    
-...
+**Moving a ticket backward in it's life-cycle** is achieved by using `step` or `status`.     
+For example, moving a ticket from the `CONTRACT_MANAGEMENT` back to `CREATING` is achieved using `"status": "CREATING"`.
 
-> Keep in mind that the linked tickets of a particular ticket have their one separate and independent life-cycle: Changing the state  of a ticket has no consequences whatsoever on its linked tickets.     
+> Keep in mind that the linked tickets of a particular ticket have their own separate and independent life-cycle: Changing the state of a ticket has no consequences whatsoever on its linked tickets.     
+
+
+## Standardized Agreements, Simplified Declarations and Simple Event Tickets 
+
+The following section describes three levels of related entities where the highest level and corner-stone entity is a **standardized agreement** (`conventions`). 
+
+![simple event related entities](images/simple-event-related-entities.jpg)
+
+A **standardized agreement** is a **template** for a defined, recurring type of interaction with healthcare professionals — for example, certain meetings, training sessions, or professional contributions. 
+
+Templates are established under an agreement between the relevant professional order and one or more representative industry organizations. They set out the conditions and information required for that particular interaction, notably the limits of what the attendees can benefit from (`planned_advantages`). 
+
+The second level entities, and always referring to one of the templates, are simplified declarations or **déclaration simplifiée** (`declarations`). A simplified declaration is a streamlined way for a company to submit a convention that adheres to a specific **standardized agreement template**. 
+
+Once a a simplified declaration has been validated by the relevant instances, then simple event tickets (`SIMPLE_EVENT`) referring to that declaration can be organized and take place without requiring any further validation.   
+
+*Standardized agreements* (`conventions`) are provided and maintained by NTU and reflect the current *standardized agreements* (templates) that can be used and referred to. They can be found in NTU's administration interface.
+
+Simplified declarations or **déclaration simplifiée** (`declarations`) are created by the customer and, on creation, must refer to their *standardized agreements* (`conventions`). They can be found in NTU's administration interface.
+
+Finally, once the simplified declaration has been submitted and validated, it can be used and referred to by the simple event tickets (`SIMPLE_EVENT`) that fall within the scope of that simplified declaration. 
+
+### The Standardized Agreement's Inherited Advantages 
+
+### Simplified Declaration Lifecycle  
+
+## Contacts
+
+## Documents
+
+## Attendee Specialties
 
 ## NTU's Cross-system Identifiers
 
@@ -208,6 +238,6 @@ NTU's cross-system place-holder attributes are the following:
 
 ## TODOs ...
 1. Declaration life-cycle
-1. Contacts ?
-1. Documents ? 
-1. Attendee specialties ? 
+1. Contacts
+1. Documents  
+1. Attendee specialties 
