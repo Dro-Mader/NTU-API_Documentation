@@ -320,7 +320,7 @@ For example, invoking the `GET /tickets/` end-point with criteria specified on t
 }
 ```
 
-**Unique-entity-retrieval end-points** specify the identity of the entity in the endpoint's URL and receive a response containing the complete definition of the entity.
+**Unique-entity-retrieval end-points** specify the identity of the entity in the endpoint's URL and receive a response containing the complete definition of that entity.
 
 Using the result of our previous example, invoking `GET /tickets/884858bd-affe-4bf1-b7fc-f14587b79e69` or `GET /tickets/UTO-CO-AU-318-29082026` will return:
 
