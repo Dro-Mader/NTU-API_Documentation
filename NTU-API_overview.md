@@ -1,5 +1,5 @@
 ---
-title: "NTU API Documentation V1.01"
+title: "NTU API Documentation V1.02"
 date: "2026-12-18"
 documentclass: scrartcl
 fontsize: 13pt
