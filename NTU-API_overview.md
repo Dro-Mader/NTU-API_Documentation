@@ -1,5 +1,5 @@
 ---
-title: "NTU API Documentation V1.0"
+title: "NTU API Documentation V1.02"
 date: "2026-12-18"
 documentclass: scrartcl
 fontsize: 13pt
@@ -144,7 +144,7 @@ Allocations (`allocations`) - or what can be generically termed as sectorization
 8.	`ugas` (*Unités de Gestion Administrative*)
 9.	`zones` (*zones*)
 
-When creating or updating a ticket,and for all non-empty *sectors* defined by that ticket, its initiator must share at least one of the values of that sector. 
+When creating or updating a ticket, and for all non-empty *sectors* defined by that ticket, its initiator must share at least one of the values of that sector. 
 
 For example, if the ticket is assigned to an **'a'** and **'b'** `unit` and to a **'c'**, **'d'** and **'e'** `network` then a user assigned to the **'b'** `unit` and the **'e'** and **'f'** `networks` is accepted as an initiator. Whereas if that user were not assigned to the **'b'** `unit`, the creation or update of the ticket would be rejected by the API.          
 
@@ -157,7 +157,7 @@ For example, if the ticket is assigned to an **'a'** and **'b'** `unit` and to a
 
 ### CRM Users: Managers and Approvers
 
-Other than defining who in their CRM (`responsibilities`) has approved (`APPROVER`) a ticket and who manages it (`MANAGER`), they can also be used and referred to in agreement and contract documents.   
+Other than defining in NTU who in their CRM (`responsibilities`) has approved (`APPROVER`) a ticket and who manages it (`MANAGER`), CRM users can also be used and referred to in agreement and contract documents.   
 
 CRM Users are **customer defined** and configured by the customer via NTU's administration interface.   
 
@@ -205,11 +205,11 @@ Understanding these attributes and flags clarifies the states of a ticket and wh
 
 Other than understanding how to interpret the state of a ticket, using the set of state attributes described previously allow for changing the state of a ticket using the API's `lifecycle` endpoint.
 
-**Moving a ticket forward in it's life-cycle** is achieved using `"next_step": true`. This moves the ticket from the state it is in to the next logical state it can be in. For example, using `"next_step": true` on a ticket that is in `CONTRACT_MANAGEMENT` will move it to `EVENT_IN_PROGRESS`.
+**Moving a ticket forward in its life-cycle** is achieved using `"next_step": true`. This moves the ticket from the state it **is** in to the next logical state it **can be** in. For example, using `"next_step": true` on a ticket that is in `CONTRACT_MANAGEMENT` will move it to `EVENT_IN_PROGRESS`.
 
 This guarantees that NTU's functional rules are applied for each state transition possibly rejecting the request because of business rules that are not met by the ticket. 
 
-**Moving a ticket backward in it's life-cycle** is achieved using `step` or `status`. For example, moving a ticket from the `CONTRACT_MANAGEMENT` back to `CREATING` is achieved using `"status": "CREATING"`.
+**Moving a ticket backward in its life-cycle** is achieved using `step` or `status`. For example, moving a ticket from the `CONTRACT_MANAGEMENT` back to `CREATING` is achieved using `"status": "CREATING"`.
 
 > Keep in mind that the linked tickets of a particular ticket have their own separate and independent life-cycle: Changing the state of a ticket has no consequences whatsoever on its linked tickets.     
 
@@ -245,18 +245,19 @@ When a simple event ticket is created it automatically inherits from a `planned_
 
 ### Simplified Declaration Life-cycle  
 
-Life-cycle states of a simplified declaration involve two internal validations, followed by the their submission (`SENT`) to relevant authorities.
-They can be finally be `ACTIVATED` once validated by those authorities.      
+Life-cycle states of a simplified declaration involve two internal validations, followed by their submission (`SENT`) to relevant authorities.
+They can finally be `ACTIVATED` once validated by those authorities.      
 
 | **`status`** | **`workflow_step`**   | **Description** |
 |--------------|-----------------------|-----------------|
 | `CREATING`   | ***null***            | Initial state, declaration is at the very beginning of its life-cycle | 
 | ***null***   | `FIRST_VALIDATION`    | Declaration is pending first validation | 
 | ***null***   | `SECOND_VALIDATION`   | Declaration is pending second validation | 
-| `TO_EDIT`    | ***null***.           | First or second validation rejected and declaration requires modification | 
+| `TO_EDIT`    | ***null***            | First or second validation rejected and declaration requires modification | 
 | ***null***   | `SENT`                | Declaration has been submitted to the relevant instances and is pending validation | 
 | ***null***   | `ACTIVATED`           | Declaration is validated and can be used by simple event tickets | 
 
+> Note that simplified declarations, contrarily to tickets have no equivalent `lifecycle` endpoint. 
 
 ## Contacts
 
@@ -282,22 +283,23 @@ The `expense_reports` and `signing_sheets` represent specific types of documents
 
 ### Attendee Related Documents
 
-Attendee `document_attendees` represent any number of general-purpose documents that can be attached to an attendee during the lif-cycle of its ticket.
+Attendee `document_attendees` represent any number of general-purpose documents that can be attached to an attendee during the life-cycle of its ticket.
 These documents are categorized (`type`) and a typical example is the `SIGNED_CONTRACT` document describing the signed version of the attendees contract or agreement.       
-null.
 
 ## NTU's Cross-system Identifiers
 
 Cross-system identifiers are required to identify entities across a customer's information systems (customer CRM, SAP Concur, etc.). 
 
-NTU provides ***place-holder attributes*** (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
+NTU provides ***placeholder attributes*** (such as the `tickets.external_code` attribute) supplying customers with the means of identifying entities in NTU that have a counterpart in one of their information systems. 
 
-On the conditions that the place-holder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time***, and consistently used throughout all the customer's data-sources, using those place-holder attributes perfectly meets the cross-system identifier requirement.
+On the conditions that the placeholder attribute of an entity is correctly assigned when that entity is created in NTU, is ***stable over time***, and consistently used throughout all the customer's data-sources, using those placeholder attributes perfectly meets the cross-system identifier requirement.
 
-NTU's cross-system place-holder attributes are the following:
+NTU's cross-system placeholder attributes are the following:
 
 - Tickets: `tickets.external_code`
 - Attendees: `attendees.external_id`
+- Contacts: `contacts.external_id`
+- Declarations: `declarations.external_code` 
 - Users: `users.staff_id`, and potentially `users.email` 
 - CRM Users: `crm_users.staff_id`, and potentially `crm_users.email`
 
@@ -371,6 +373,6 @@ will both return:
 
 A health-care professional (`HEALTH_PROFESSIONAL` or `STUDENT`) attendee (`attendees`) has a list of `specialties`.
 
-Each version of NTU deployed for a new customer comes with a predefined list of official `specialties` that a customer cannot modify. However, using NTU's administration interface, a customer can add specific specialties to which attendees can refer to. 
+Each version of NTU deployed for a new customer comes with a predefined list of official `specialties` that a customer cannot modify (`"is_editable": false`). However, using NTU's administration interface, a customer can add specific specialties to which attendees can refer to. 
 
-The API provides end-points to read those specialties but none to add or modify them through the API. 
+The API provides end-points to read those specialties but none to provision or modify them through the API. 
