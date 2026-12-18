@@ -11,6 +11,13 @@
     - also supposing that `step` is the ticket's step at which the document was added?    
     - and realizing that documents can be uploaded through the API but not downloaded? Is this by design?
 
+***Lifecycle***
+    - Undocumented lifecycle attributes: `advantages_completed`, `advantages_validated`
+
+***Not Yet Covered***
+
+- `additional_costs`
+
 ## Tools 
 
 ### PDF generation
